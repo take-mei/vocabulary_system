@@ -235,3 +235,22 @@ export function prepareOfflineDataFor(username: string) {
   if (owner !== username) clearOfflineData();
   window.localStorage.setItem(OWNER_KEY, username);
 }
+
+// ログイン中のユーザーのID(app_users.id)と、端末に保存したデータの持ち主を照合する。
+// ユーザー名だけでの確認(prepareOfflineDataFor)に加えた二重の安全策。
+//  - 同じユーザー名でアカウントが作り直された場合(IDは別人)
+//  - ログイン画面を通らずにログイン中のアカウントが変わった場合
+// でも、前のアカウントの単語データ・未送信の記録が残らないようにする。どの画面でも、メニューの表示時に呼ばれる。
+const OWNER_ID_KEY = 'wordapp:owner-id';
+
+export function ensureOfflineOwnerId(userId: string) {
+  if (!hasWindow()) return;
+  const stored = window.localStorage.getItem(OWNER_ID_KEY);
+  // 保存されたIDが無い(この仕組みの導入前)場合は、消さずに記録だけする
+  if (stored !== null && stored !== userId) {
+    const username = window.localStorage.getItem(OWNER_KEY);
+    clearOfflineData();
+    if (username !== null) window.localStorage.setItem(OWNER_KEY, username);
+  }
+  window.localStorage.setItem(OWNER_ID_KEY, userId);
+}

@@ -10,12 +10,12 @@ export async function GET(req: NextRequest) {
 
   const { data, error } = await supabaseAdmin
     .from('app_users')
-    .select('username, role')
+    .select('id, username, role')
     .eq('id', session.userId)
     .maybeSingle();
   if (error || !data) return unauthorized();
 
   return NextResponse.json({
-    data: { username: data.username, role: data.role === 'admin' ? 'admin' : 'user' },
+    data: { id: data.id, username: data.username, role: data.role === 'admin' ? 'admin' : 'user' },
   });
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import SyncStatus from '@/components/SyncStatus';
-import { clearOfflineData, flushPendingActions } from '@/lib/offlineStore';
+import { clearOfflineData, ensureOfflineOwnerId, flushPendingActions } from '@/lib/offlineStore';
 
 interface Me {
   username: string;
@@ -17,7 +17,10 @@ export default function NavHeader() {
     fetch('/api/me')
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
-        if (json?.data) setMe(json.data as Me);
+        if (json?.data) {
+          setMe(json.data as Me);
+          if (typeof json.data.id === 'string') ensureOfflineOwnerId(json.data.id);
+        }
       })
       .catch(() => {});
   }, []);
